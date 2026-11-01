@@ -2,6 +2,12 @@
 
 Notable changes to Lightfoot. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `lightfoot grok` runs xAI's Grok Build through Lightfoot (experimental, shadow by default). It needs `XAI_API_KEY`: a `grok login` session can't be routed through a custom endpoint. Savings are priced at xAI's rates. A new `xai_upstream` setting (default `https://api.x.ai`) says where its requests go.
+
 ## [1.0.1] - 2026-10-28
 
 ### Fixed

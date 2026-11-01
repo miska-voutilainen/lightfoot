@@ -74,6 +74,13 @@ SUPPORT = (
         "shadow sessions with a real key; a reasoning-item test for history edits",
     ),
     Support(
+        "Grok Build",
+        "OpenAI Responses",
+        "wired",
+        "profile from source at 2bdd1d6a6369; the Codex adapter, with xAI as the provider",
+        "run it through scripts/agent_check.py",
+    ),
+    Support(
         "Aider",
         "OpenAI Chat Completions",
         "0 · measure",

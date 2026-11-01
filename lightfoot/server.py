@@ -44,7 +44,7 @@ from .transform import Context, Plan, plan_request
 
 log = logging.getLogger("lightfoot")
 # Agents whose profiles are researched but not yet measured in an eval: shadow unless opted in.
-EXPERIMENTAL_PROFILES = {"opencode", "cline", "roo-code"}
+EXPERIMENTAL_PROFILES = {"opencode", "cline", "roo-code", "grok-build"}
 
 HOP_HEADERS = {
     "host",

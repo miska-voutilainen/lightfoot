@@ -1,7 +1,7 @@
 """Run real agents through lightfoot against a local mock model API, end to end.
 
 Each agent is started the way a user starts it (`lightfoot codex`, `lightfoot opencode`,
-`lightfoot aider`), in shadow mode, with a throwaway LIGHTFOOT_HOME whose upstreams point at
+`lightfoot grok`, `lightfoot aider`), in shadow mode, with a throwaway LIGHTFOOT_HOME whose upstreams point at
 a mock API on 127.0.0.1. No network, no API cost: every key is a dummy. The mock API speaks
 Anthropic Messages, OpenAI Responses and Chat Completions; for agents with a shell tool it
 answers the first request with one shell call that prints pretty JSON, and the next with
@@ -37,7 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPT = "Run `cat data.json` in the shell, then say done."
-SHELL_TOOLS = ("shell", "exec_command", "shell_command", "bash", "Bash", "run_shell_command")
+SHELL_TOOLS = ("shell", "exec_command", "shell_command", "bash", "Bash", "run_shell_command", "run_terminal_command")
 DATA = json.dumps({"items": [{"id": i, "name": f"item {i}", "tags": ["a", "b"]} for i in range(40)]}, indent=2)
 
 BASELINE = Path(__file__).with_name("agent_baseline.json")
@@ -315,6 +315,24 @@ def _agents(home: Path) -> dict:
             "protocol": "gemini",
             "shell": True,
         },
+        "grok": {
+            "exe": "grok",
+            "argv": ["grok", "-p", PROMPT, "--always-approve", "-m", "grok-4.6"],
+            # Its own home, and its auxiliary services (telemetry, managed config, the key probe)
+            # sent to the mock too, so nothing leaves the machine.
+            "env": {
+                "XAI_API_KEY": "agent-check-dummy",
+                "GROK_HOME": str(home / "grok-home"),
+                "GROK_CLI_CHAT_PROXY_BASE_URL": "{mock}/v1",
+                "GROK_XAI_API_BASE_URL": "{mock}/v1",
+                "GROK_DISABLE_AUTOUPDATER": "1",
+                "GROK_TELEMETRY_ENABLED": "false",
+                "GROK_FEEDBACK_ENABLED": "false",
+                "GROK_TRACE_UPLOAD": "false",
+            },
+            "protocol": "responses",
+            "shell": True,
+        },
     }
 
 
@@ -342,10 +360,16 @@ def check(name: str, spec: dict, exe: str, mock: str, base: Path) -> list[str]:
     port = _free_port()
     lf_home = home / "lightfoot"
     lf_home.mkdir()
-    upstreams = "".join(f'{key} = "{mock}"\n' for key in ("upstream", "openai_upstream", "gemini_upstream"))
+    upstreams = "".join(
+        f'{key} = "{mock}"\n' for key in ("upstream", "openai_upstream", "gemini_upstream", "xai_upstream")
+    )
     (lf_home / "config.toml").write_text(f'mode = "shadow"\nport = {port}\n{upstreams}', encoding="utf-8")
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC_", "OPENAI_", "LIGHTFOOT_", "GEMINI_"))}
-    env.update(spec["env"])
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("ANTHROPIC_", "OPENAI_", "LIGHTFOOT_", "GEMINI_", "GROK_", "XAI_"))
+    }
+    env.update({k: v.replace("{mock}", mock) for k, v in spec["env"].items()})
     env["LIGHTFOOT_HOME"] = str(lf_home)
     env["PWD"] = str(work)  # opencode takes its working directory from PWD, not the process cwd
     env["PATH"] = str(Path(exe).parent) + os.pathsep + env.get("PATH", "")
@@ -465,7 +489,7 @@ def compare(name: str, current: dict, baseline: dict) -> bool:
 def main() -> int:
     """Check every requested agent that is installed; the exit code is 1 if any failed."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("agents", nargs="*", help="codex, opencode, aider, gemini (default: every one found)")
+    parser.add_argument("agents", nargs="*", help="codex, opencode, aider, gemini, grok (default: every one found)")
     parser.add_argument("--bin-dir", action="append", default=[], help="a directory to look for agents in first")
     parser.add_argument("--keep", action="store_true", help="keep the temporary directory for inspection")
     parser.add_argument("--update", action="store_true", help="accept the agents' current request shapes")

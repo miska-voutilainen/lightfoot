@@ -14,6 +14,7 @@ lightfoot claude [--live|--shadow] [claude args…]    run Claude Code through t
 lightfoot codex [--live --experimental] [args…]      run OpenAI Codex CLI through it (experimental)
 lightfoot opencode [--live --experimental] [args…]   run opencode through it (experimental)
 lightfoot gemini [--live --experimental] [args…]     run Gemini CLI through it (experimental, API-key auth)
+lightfoot grok [--live --experimental] [args…]       run xAI's Grok Build through it (experimental, API-key auth)
 lightfoot cline [--live --experimental]              print a base URL that routes Cline through it (experimental)
 lightfoot roo [--live --experimental]                the same for Roo Code (discontinued; experimental)
 lightfoot run [--live --experimental] -- CMD [args…] run any tool that reads a base-URL variable (experimental)
@@ -116,6 +117,18 @@ def cmd_gemini(argv: list[str]) -> int:
         return 1
 
 
+def cmd_grok(argv: list[str]) -> int:
+    """`lightfoot grok [--live --experimental] …`: xAI's Grok Build through the proxy."""
+    from .launch import run_grok
+
+    mode, flags, rest = _launch_flags(argv, ("--live", "--shadow", "--experimental"))
+    try:
+        return run_grok(rest, mode, experimental="--experimental" in flags)
+    except RuntimeError as exc:
+        print(f"lightfoot: {exc}", file=sys.stderr)
+        return 1
+
+
 def cmd_extension(agent: str, argv: list[str]) -> int:
     """`lightfoot cline` and `lightfoot roo`: register a lasting launch and print its base URL."""
     from .launch import setup_extension
@@ -190,6 +203,8 @@ def _main(argv: list[str] | None = None) -> int:
         return cmd_opencode(argv[1:])
     if argv[0] == "gemini":
         return cmd_gemini(argv[1:])
+    if argv[0] == "grok":
+        return cmd_grok(argv[1:])
     if argv[0] in ("cline", "roo"):
         return cmd_extension(argv[0], argv[1:])
     if argv[0] == "run":

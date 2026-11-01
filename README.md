@@ -89,6 +89,7 @@ Each rewrite happens once and is then replayed byte for byte on every later turn
 | OpenAI Codex CLI | 0 · measure | Experimental |
 | opencode | 0 · measure | Experimental |
 | Gemini CLI | 0 · measure | Experimental, API-key auth only |
+| Grok Build | wired | Experimental, API-key auth only |
 | Cline | wired | Experimental |
 | Roo Code | wired | Experimental (project archived) |
 | Aider | 0 · measure | Measured only |
@@ -102,7 +103,7 @@ The level says how much is proven for each agent, from least to most: `wired` (b
 ## Common commands
 
 ```sh
-lightfoot claude                           # start an agent through Lightfoot (also: codex, opencode, gemini, aider)
+lightfoot claude                           # start an agent through Lightfoot (also: codex, opencode, gemini, grok, aider)
 lightfoot run -- <command>                 # any other tool that reads a base-URL variable
 lightfoot estimate                         # what it would have saved on your past sessions
 lightfoot stats                            # cost, savings and rule health per session
