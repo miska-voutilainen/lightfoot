@@ -470,6 +470,15 @@ def doctor(cwd: str) -> str:
                 else ""
             ),
         )
+    if shutil.which("grok"):
+        from .launch import GROK_KEY_VARS
+
+        has_key = any(os.environ.get(var) for var in GROK_KEY_VARS)
+        line(
+            has_key or None,
+            "Grok Build found (experimental support: `lightfoot grok`)"
+            + ("" if has_key else "; XAI_API_KEY is not set, which `lightfoot grok` needs"),
+        )
     from .support import report as support_report
 
     levels = support_report()

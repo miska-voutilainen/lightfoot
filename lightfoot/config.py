@@ -29,6 +29,7 @@ port = 8787
 upstream = "https://api.anthropic.com"
 openai_upstream = "https://api.openai.com"
 gemini_upstream = "https://generativelanguage.googleapis.com"
+xai_upstream = "https://api.x.ai"
 
 # Stored rewrites, spill files and events of sessions idle this long are deleted
 # (automatically once a day, or with `lightfoot cleanup`). The cost ledger holds no
@@ -192,6 +193,7 @@ GLOBAL_ONLY = {
     ("upstream",),
     ("openai_upstream",),
     ("gemini_upstream",),
+    ("xai_upstream",),
     ("integrations", "vault_path"),
     ("integrations", "handoff_folder"),
     ("integrations", "handoff_command"),

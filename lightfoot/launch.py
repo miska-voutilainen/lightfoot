@@ -161,6 +161,14 @@ def resolve_gemini_upstream(port: int, cfg: dict) -> str:
     return str(cfg.get("gemini_upstream", "https://generativelanguage.googleapis.com")).rstrip("/")
 
 
+def resolve_xai_upstream(port: int, cfg: dict) -> str:
+    """GROK_MODELS_BASE_URL (minus its /v1) when the user already points Grok Build at a gateway; else the config."""
+    existing = os.environ.get("GROK_MODELS_BASE_URL", "").strip().rstrip("/")
+    if existing and not existing.startswith((base_url(port), f"http://localhost:{port}")):
+        return existing[:-3] if existing.endswith("/v1") else existing
+    return str(cfg.get("xai_upstream", "https://api.x.ai")).rstrip("/")
+
+
 def register_launch(
     store: Store,
     cwd: str,
@@ -187,6 +195,8 @@ def register_launch(
             if agent == "codex"
             else resolve_gemini_upstream(port, cfg)
             if agent == "gemini"
+            else resolve_xai_upstream(port, cfg)
+            if agent == "grok"
             else str(cfg["upstream"]).rstrip("/")
             if agent in ("opencode", "cline", "roo")
             else resolve_upstream(port, cfg, cwd)
@@ -526,6 +536,43 @@ def run_codex(args: list[str], mode: str | None = None, experimental: bool = Fal
         )
     launch, _, port = _prepare_launch(os.getcwd(), mode or "shadow", "codex", experimental)
     return run_child([codex, *codex_provider_args(port, launch), *args], local_env(), port=port)
+
+
+def find_grok() -> str:
+    """Path to Grok Build's `grok` executable, or an error naming what is missing."""
+    exe = shutil.which("grok")
+    if not exe:
+        raise RuntimeError("could not find Grok Build's `grok` executable on PATH")
+    return exe
+
+
+GROK_KEY_VARS = ("XAI_API_KEY", "GROK_CODE_XAI_API_KEY")  # the second is Grok Build's legacy name
+
+
+def run_grok(args: list[str], mode: str | None = None, experimental: bool = False) -> int:
+    """Grok Build support is experimental: shadow by default, live only with --live --experimental.
+
+    GROK_MODELS_BASE_URL sends inference to lightfoot with the API key as a bearer token
+    (xai-org/grok-build, xai-grok-config endpoints.rs). A `grok login` session without a key
+    would send it to xAI's own CLI proxy instead, so a key is required.
+    """
+    grok = find_grok()
+    if os.environ.get("LIGHTFOOT_OFF") == "1":
+        print("lightfoot: LIGHTFOOT_OFF=1, starting Grok Build without the proxy", file=sys.stderr)
+        return run_child([grok, *args], os.environ.copy())
+    if mode == "live" and not experimental:
+        raise RuntimeError(
+            "Grok Build support is experimental: use `lightfoot grok --live --experimental` to go live "
+            "(without --live it runs in shadow mode, which never changes requests)"
+        )
+    if not any(os.environ.get(var) for var in GROK_KEY_VARS):
+        raise RuntimeError(
+            "lightfoot grok needs XAI_API_KEY; a `grok login` session cannot be routed through a custom endpoint"
+        )
+    launch, _, port = _prepare_launch(os.getcwd(), mode or "shadow", "grok", experimental)
+    env = local_env()
+    env["GROK_MODELS_BASE_URL"] = f"{base_url(port)}/l/{launch.id}/v1"
+    return run_child([grok, *args], env, port=port)
 
 
 def run_env(port: int, launches: dict[str, Launch]) -> dict:

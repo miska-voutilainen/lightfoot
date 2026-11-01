@@ -66,7 +66,7 @@ lightfoot off           # stop new rewrites immediately; `lightfoot on` resumes
 | Command | What it does |
 | --- | --- |
 | `lightfoot claude [--live\|--shadow] …` | Start Claude Code through the proxy (starts the proxy if needed). Every other argument goes to `claude`. |
-| `lightfoot codex`, `opencode`, `gemini`, `aider` | The same for other agents (experimental; see [Supported agents](#supported-agents)). |
+| `lightfoot codex`, `opencode`, `gemini`, `grok`, `aider` | The same for other agents (experimental; see [Supported agents](#supported-agents)). |
 | `lightfoot cline`, `lightfoot roo` | Print a base URL to paste into the extension's Anthropic provider. |
 | `lightfoot run -- <command>` | Any tool that reads a base-URL variable. |
 | `lightfoot capture -- <command>` | Run in shadow mode and save its requests, redacted (structure kept, text masked, no auth headers). |
@@ -118,7 +118,7 @@ lightfoot config set cache.ttl 1h                     # see `lightfoot estimate 
 | `[integrations]` | Graphify, Obsidian, handoff |
 | `[prices]` | price overrides and additions |
 
-A project can override settings in `<project>/.lightfoot/config.toml`, **except** `port`, `upstream`, `openai_upstream`, `gemini_upstream`, `vault_path`, `handoff_folder` and `handoff_command`. A project file arrives with the repository, so it may not decide where your requests and credentials go, or what command runs.
+A project can override settings in `<project>/.lightfoot/config.toml`, **except** `port`, `upstream`, `openai_upstream`, `gemini_upstream`, `xai_upstream`, `vault_path`, `handoff_folder` and `handoff_command`. A project file arrives with the repository, so it may not decide where your requests and credentials go, or what command runs.
 
 ---
 
@@ -133,6 +133,7 @@ A project can override settings in `<project>/.lightfoot/config.toml`, **except*
 | OpenAI Codex CLI | `lightfoot codex` | Needs `OPENAI_API_KEY`; ChatGPT sign-in can't be routed. Output rules only. |
 | opencode | `lightfoot opencode` | Base URL passed in `OPENCODE_CONFIG_CONTENT`; your config files are untouched. |
 | Gemini CLI | `lightfoot gemini` | Needs Gemini API key auth: "Sign in with Google" and Vertex AI don't use a base URL. Output rules only. |
+| Grok Build | `lightfoot grok` | xAI's coding agent. Needs `XAI_API_KEY`; a `grok login` session can't be routed (run `grok logout` first if you signed in). Output rules only, priced at xAI's rates. |
 | Cline | `lightfoot cline` | Paste the printed URL into Cline's Anthropic provider ("Use custom base URL"). Cline's tool results are compact JSON, so mostly pruning applies. |
 | Roo Code | `lightfoot roo` | As for Cline. The project was archived on 2026-05-15. |
 | Aider | `lightfoot aider` | Measured only: Aider pastes files into messages instead of calling tools. |

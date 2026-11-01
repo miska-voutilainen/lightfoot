@@ -232,6 +232,48 @@ class GeminiCli(Profile):
         return value if isinstance(value, str) else None
 
 
+class GrokBuild(Profile):
+    """xAI's Grok Build (xai-org/grok-build, researched 2026-11-01 at commit 2bdd1d6a6369:
+    the live tool names in xai-grok-tools/src/types/claude_alias.rs, inputs in
+    implementations/grok_build/*). It speaks the OpenAI Responses API.
+
+    read_file numbers only the first line and every 10th ("N→text"), so a read's last line
+    isn't known exactly and stale-read rules stay off. grep prints `rg --heading` output, not
+    path:line:text, so content-mode search rules stay off too. run_terminal_cmd is the older
+    shell tool name; the hashline_* tools are an alternative edit mode.
+    """
+
+    KINDS: ClassVar[dict[str, str]] = {
+        "read_file": "read",
+        "hashline_read": "read",
+        "write": "edit",
+        "search_replace": "edit",
+        "hashline_edit": "edit",
+        "grep": "search",
+        "hashline_grep": "search",
+        "list_dir": "search",
+        "run_terminal_command": "shell",
+        "run_terminal_cmd": "shell",
+        "spawn_subagent": "subagent",
+        "task": "subagent",
+    }
+
+    def kind(self, name, inp):
+        """Grok Build's tool names, falling back to graph queries and other."""
+        return self.KINDS.get(name) or super().kind(name, inp)
+
+    def path(self, name, inp):
+        """`target_file` for reads, `file_path` for edits."""
+        if self.KINDS.get(name) not in ("read", "edit"):
+            return None
+        value = inp.get("target_file") or inp.get("file_path")
+        return value if isinstance(value, str) else None
+
+    def search_text(self, name, inp):
+        """list_dir takes a `target_directory`; grep a `pattern`."""
+        return str(inp.get("target_directory") or super().search_text(name, inp))
+
+
 class Cline(Profile):
     """Cline (cline/cline, researched 2026-10-25 at commit 40c5d99031fe): the SDK tools
     (sdk/packages/core/src/extensions/tools/constants.ts) that the VS Code extension and CLI
@@ -325,11 +367,12 @@ CLAUDE_CODE = ClaudeCode("claude-code")
 CODEX = Codex("codex")
 OPENCODE = OpenCode("opencode")
 GEMINI_CLI = GeminiCli("gemini-cli")
+GROK_BUILD = GrokBuild("grok-build")
 CLINE = Cline("cline")
 ROO_CODE = RooCode("roo-code")
 GENERIC = Profile("generic")
 
-PROFILES = {p.name: p for p in (CLAUDE_CODE, CODEX, OPENCODE, GEMINI_CLI, CLINE, ROO_CODE, GENERIC)}
+PROFILES = {p.name: p for p in (CLAUDE_CODE, CODEX, OPENCODE, GEMINI_CLI, GROK_BUILD, CLINE, ROO_CODE, GENERIC)}
 
 
 def for_client(adapter_name: str, user_agent: str | None, agent: str | None = None) -> Profile:
@@ -340,6 +383,8 @@ def for_client(adapter_name: str, user_agent: str | None, agent: str | None = No
         return CLINE
     if agent == "roo":
         return ROO_CODE
+    if agent == "grok":
+        return GROK_BUILD
     if agent == "gemini" or adapter_name == "gemini":
         return GEMINI_CLI
     ua = (user_agent or "").lower()
