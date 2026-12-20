@@ -31,8 +31,6 @@ dependencies = [
     "starlette>=0.37",
     "uvicorn>=0.29",
     "httpx>=0.27",
-    # About 2x less CPU per request on long sessions; lightfoot falls back to the standard library without it.
-    "orjson>=3.10; platform_python_implementation == 'CPython'",
 ]
 
 [project.optional-dependencies]

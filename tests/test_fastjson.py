@@ -34,3 +34,19 @@ def test_edge_cases_fall_back_to_the_standard_library():
     assert fastjson.loads(b'{"text": "broken \\ud83d surrogate"}') == lone
     huge = {"n": 2**70}
     assert json.loads(fastjson.dumps(huge)) == huge
+
+
+def test_an_installed_orjson_is_never_used(monkeypatch):
+    import importlib
+    import sys
+    import types
+
+    mock = types.ModuleType("orjson")
+    mock.loads = mock.dumps = lambda *a, **k: (_ for _ in ()).throw(AssertionError("orjson used"))
+    monkeypatch.setitem(sys.modules, "orjson", mock)
+    module = importlib.reload(fastjson)
+    try:
+        assert module.loads(module.dumps({"a": [1, "é"]})) == {"a": [1, "é"]}
+    finally:
+        monkeypatch.undo()
+        importlib.reload(fastjson)
