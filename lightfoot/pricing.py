@@ -58,12 +58,12 @@ def _openai(inp, out, cached, write=True, long=None):
     )
 
 
-def _gemini(inp, out, long=None):
-    """Gemini row: no cache-write charge, reads at 0.1x; `long` = (input, output) above 200K tokens."""
+def _gemini(inp, out, long=None, cached=None):
+    """Gemini row: no cache-write charge; reads at 0.1x unless `cached` gives the price; `long` above 200K tokens."""
     return Price(
         inp,
         out,
-        read=0.1,
+        read=round(cached / inp, 4) if cached is not None else 0.1,
         write_short=1.0,
         write_long=1.0,
         long_context_over=200_000 if long else None,
@@ -99,7 +99,7 @@ def _row(provider: str, row: dict) -> Price:
     if provider == "openai":
         return _openai(row["input"], row["output"], row["cached"], row.get("cache_writes", True), long)
     if provider == "gemini":
-        return _gemini(row["input"], row["output"], long)
+        return _gemini(row["input"], row["output"], long, row.get("cached"))
     if provider in ("xai", "deepseek"):
         return _automatic(row["input"], row["output"], row["cached"], long, row.get("long_context_over", 200_000))
     raise ValueError(f"unknown provider section [prices.{provider}]")
