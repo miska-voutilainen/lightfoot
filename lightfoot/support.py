@@ -61,7 +61,7 @@ SUPPORT = (
         "opencode",
         "Anthropic Messages",
         "0 · measure",
-        "opencode 1.19.4 run through lightfoot against a local mock API (scripts/agent_check.py)",
+        "opencode 1.19.6 run through lightfoot against a local mock API (scripts/agent_check.py)",
         "shadow sessions with a real key",
     ),
     Support("Cline", "Anthropic Messages", "wired", "profile from source at 40c5d99031fe", "run it end to end"),
@@ -70,7 +70,7 @@ SUPPORT = (
         "OpenAI Codex CLI",
         "OpenAI Responses",
         "0 · measure",
-        "Codex CLI 0.164.0 run through lightfoot against a local mock API (scripts/agent_check.py)",
+        "Codex CLI 0.179.0 run through lightfoot against a local mock API (scripts/agent_check.py)",
         "shadow sessions with a real key; a reasoning-item test for history edits",
     ),
     Support(

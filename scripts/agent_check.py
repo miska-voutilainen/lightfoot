@@ -269,7 +269,7 @@ def _agents(home: Path) -> dict:
         },
         "opencode": {
             "exe": "opencode",
-            "argv": ["opencode", "run", "--model", "anthropic/claude-sonnet-4-5", PROMPT],
+            "argv": ["opencode", "run", "--model", "anthropic/claude-sonnet-5-5", PROMPT],
             "env": {
                 "ANTHROPIC_API_KEY": "agent-check-dummy",
                 "OPENCODE_CONFIG_CONTENT": json.dumps({"permission": {"bash": "allow"}, "autoupdate": False}),
