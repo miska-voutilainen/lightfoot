@@ -33,6 +33,17 @@ lightfoot estimate             # what it would have saved on your past sessions 
 lightfoot claude               # start your agent through Lightfoot; every argument passes through
 ```
 
+With Homebrew (macOS, Linux) or Scoop (Windows), which bring their own Python:
+
+```sh
+brew install miska-voutilainen/lightfoot/lightfoot
+```
+
+```powershell
+scoop bucket add lightfoot https://github.com/miska-voutilainen/scoop-lightfoot
+scoop install lightfoot/lightfoot
+```
+
 It starts in **shadow mode**: it measures what it would save and changes nothing. When `lightfoot stats` looks good, `lightfoot shadow off` turns the savings on. `lightfoot off` stops them immediately.
 
 ---

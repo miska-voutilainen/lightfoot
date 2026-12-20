@@ -4,6 +4,10 @@ Notable changes to Lightfoot. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+### Added
+
+- Install with Homebrew (`brew install miska-voutilainen/lightfoot/lightfoot`) or Scoop (the `lightfoot` bucket at `https://github.com/miska-voutilainen/scoop-lightfoot`); the README shows both.
+
 ## [1.0.2] - 2026-12-20
 
 ### Security
