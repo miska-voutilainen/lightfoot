@@ -7,6 +7,12 @@ Notable changes to Lightfoot. The format follows [Keep a Changelog](https://keep
 ### Added
 
 - `lightfoot grok` runs xAI's Grok Build through Lightfoot (experimental, shadow by default). It needs `XAI_API_KEY`: a `grok login` session can't be routed through a custom endpoint. Savings are priced at xAI's rates. A new `xai_upstream` setting (default `https://api.x.ai`) says where its requests go.
+- Prices for Claude Fable 5.2 and Mythos 5.2 (both also support model-written summaries), gpt-6.3-astra, gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-terra, and Gemini 4 Carbon, Neon, Hydrogen and Helium.
+
+### Changed
+
+- Prices checked against every provider's page on 2026-12-20. gpt-5.6-sol now costs $5 in / $30 out, and gpt-5.5 and gpt-5.4 have long-context rates. Claude Sonnet 5.5 cache reads are now priced at 0.05x instead of 0.1x. The retired gemini-2.5-pro and gemini-4-argon bill at the prices of the models Google now routes them to.
+- `lightfoot doctor` no longer reports Claude Code's web, chat and agent-control tools (WebFetch, AskUserQuestion, SendMessage and others) as unknown, and Claude Code is now tested up to 2.1.353.
 
 ## [1.0.1] - 2026-10-28
 

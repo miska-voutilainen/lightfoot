@@ -24,7 +24,7 @@ SIGNAL_LIMIT = 0.05
 
 # Newest client versions whose request shapes were tested. Newer ones usually work
 # (rewrites fail safe), but `doctor` points them out.
-TESTED_CLIENTS = {"claude-cli": "2.1.191"}
+TESTED_CLIENTS = {"claude-cli": "2.1.353"}
 
 
 def _version_key(version: str) -> tuple:
@@ -343,7 +343,7 @@ def unknown_tools(store: Store, days: float = 30) -> dict[str, list[str]]:
         name = r["name"] or ""
         if profile is None or profile.name == "generic" or name.startswith("mcp__"):
             continue
-        if profile.kind(name, {}) == "other":
+        if not profile.knows(name):
             found[profile.name].add(name)
     return {k: sorted(v) for k, v in sorted(found.items())}
 

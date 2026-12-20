@@ -183,7 +183,7 @@ def test_gemini_pricing():
     assert pricing.lookup("gemini-3.1-pro-preview-customtools")[1]
     assert pricing.lookup("gemini-9-ultra") == (pricing.lookup("gemini-2.5-pro")[0], False)
     # above 200K prompt tokens the long-context rates apply
-    assert abs(pricing.effective_cost("gemini-2.5-pro", 250_000, 0, 0, 0, 0) - 0.625) < 1e-9
+    assert abs(pricing.effective_cost("gemini-3.1-pro-preview", 250_000, 0, 0, 0, 0) - 1.0) < 1e-9
 
 
 def test_client_version():

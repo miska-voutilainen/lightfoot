@@ -57,3 +57,9 @@ def test_data_age():
     assert checked >= pricing.DATA["prices_as_of"]
     assert pricing.data_age_days(checked) == 0
     assert pricing.data_age_days("2099-01-01") > pricing.STALE_AFTER_DAYS
+
+
+def test_a_gemini_row_can_list_its_cached_price():
+    assert pricing._TABLE["gemini-4-carbon"].read == 0.05  # 4.00 in, 0.20 cached
+    assert pricing._TABLE["gemini-3.8-flash"].read == 0.1  # no cached price: the 0.1x default
+    assert pricing._TABLE["claude-sonnet-5-5"].read == 0.05

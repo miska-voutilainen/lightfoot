@@ -30,9 +30,17 @@ class Profile:
 
     name: str
 
+    # Tool names the profile recognises whose kind is deliberately "other" (web, chat, control
+    # tools). Listing them keeps `lightfoot doctor` from reporting them as unknown.
+    KNOWN_OTHER: ClassVar[frozenset[str]] = frozenset()
+
     def kind(self, name: str, inp: dict) -> str:
         """The neutral kind of a tool call: read, search, shell, edit, subagent, graph_query or other."""
         return "graph_query" if GRAPH_TOOL_RE.search(name or "") else "other"
+
+    def knows(self, name: str) -> bool:
+        """True when the tool name is in this profile, even if its kind is other."""
+        return name in self.KNOWN_OTHER or self.kind(name, {}) != "other"
 
     def path(self, name: str, inp: dict) -> str | None:
         """File path for read and edit calls."""
@@ -73,6 +81,24 @@ class ClaudeCode(Profile):
         "Bash": "shell",
         "PowerShell": "shell",
     }
+    # Seen in Claude Code 2.1.353 sessions (2026-12-20). None of them reads, searches, edits or
+    # runs a command, so their output stays with the generic rules.
+    KNOWN_OTHER: ClassVar[frozenset[str]] = frozenset(
+        {
+            "Artifact",
+            "AskUserQuestion",
+            "ListAgents",
+            "Monitor",
+            "SendMessage",
+            "Skill",
+            "SubagentHandback",
+            "TaskStop",
+            "ToolSearch",
+            "WebFetch",
+            "WebSearch",
+            "Workflow",
+        }
+    )
 
     def kind(self, name, inp):
         """Claude Code's tool names, falling back to graph queries and other."""
