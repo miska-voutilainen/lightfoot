@@ -6,6 +6,10 @@ Notable changes to Lightfoot. The format follows [Keep a Changelog](https://keep
 
 ## [1.0.2] - 2026-12-20
 
+### Security
+
+- Lightfoot no longer uses orjson, even where an older install left it behind. Every orjson release up to 3.13.0 has memory-safety advisories with no fixed release yet (PYSEC-2026-4403 to 4406: heap overflows and a use-after-free in `loads` and `dumps`). JSON now goes through the standard library, which costs about twice the CPU per request on long sessions. You can uninstall orjson if nothing else needs it.
+
 ### Added
 
 - `lightfoot grok` runs xAI's Grok Build through Lightfoot (experimental, shadow by default). It needs `XAI_API_KEY`: a `grok login` session can't be routed through a custom endpoint. Savings are priced at xAI's rates. A new `xai_upstream` setting (default `https://api.x.ai`) says where its requests go.

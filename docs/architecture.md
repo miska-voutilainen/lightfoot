@@ -348,7 +348,7 @@ Measured with `scripts/benchmark.py` (the real daemon against a local mock API) 
 | Memory after sustained load | about 75 MB, no growth |
 | `lightfoot claude` start-up | about 170 ms before Claude Code starts |
 
-Most per-request cost is parsing and re-serializing JSON, which is why orjson is a default dependency. Hashing is lazy, the planner skips old turns a stored prune already replaces, settings are cached between requests, and streamed responses are scanned only for the events that carry usage.
+Most per-request cost is parsing and re-serializing JSON, done with the standard library: orjson, about twice as fast, was dropped in 1.0.2 over memory-safety advisories that had no fixed release. Hashing is lazy, the planner skips old turns a stored prune already replaces, settings are cached between requests, and streamed responses are scanned only for the events that carry usage.
 
 ---
 
