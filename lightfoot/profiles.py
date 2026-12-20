@@ -147,6 +147,12 @@ class Codex(Profile):
     program so the read/search rules apply; anything else is a shell call.
     """
 
+    # Goal tracking, user messages and the model list (namespaced as goals/ and message_user/
+    # since codex-cli 0.179.0); none reads, searches, edits or runs a command.
+    KNOWN_OTHER: ClassVar[frozenset[str]] = frozenset(
+        {"create_goal", "get_goal", "update_goal", "request_user_input", "list_agent_models"}
+    )
+
     def kind(self, name, inp):
         """Codex runs most work as shell commands, so reads and searches are told apart by the program they run."""
         if name in ("exec_command", "shell", "local_shell"):
